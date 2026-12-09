@@ -1,0 +1,64 @@
+{
+  "enemies": {
+    "1": {
+      "texture": "assets/textures/enemy_revolver.png",
+      "hp": 75,
+      "speed": 1.05,
+      "sightRange": 12,
+      "angle": 3.14159265,
+      "damage": 8,
+      "fireInterval": 1.1,
+      "reactionTime": 0.45,
+      "attackRange": 4.5,
+      "windupTime": 0.3
+    },
+    "2": {
+      "texture": "assets/textures/enemy_knife.png",
+      "hp": 40,
+      "speed": 2.2,
+      "sightRange": 14,
+      "angle": 3.14159265,
+      "damage": 7,
+      "fireInterval": 0.8,
+      "reactionTime": 0.2,
+      "attackRange": 0.65,
+      "windupTime": 0.22
+    },
+    "3": {
+      "texture": "assets/textures/enemy_boss.png",
+      "hp": 450,
+      "speed": 0.65,
+      "sightRange": 30,
+      "angle": 3.14159265,
+      "damage": 18,
+      "fireInterval": 1.45,
+      "reactionTime": 0.65,
+      "attackRange": 20,
+      "windupTime": 0.4
+    },
+    "4": {
+      "texture": "assets/textures/enemy_sniper.png",
+      "hp": 75,
+      "speed": 0.0,
+      "sightRange": 50,
+      "angle": 3.14159265,
+      "damage": 45,
+      "fireInterval": 2.8,
+      "reactionTime": 0.7,
+      "attackRange": 50,
+      "windupTime": 1.1
+    },
+    "5": {
+      "texture": "assets/textures/enemy_dynamite.png",
+      "hp": 85,
+      "speed": 1.0,
+      "sightRange": 14,
+      "angle": 3.14159265,
+      "damage": 60,
+      "fireInterval": 3.0,
+      "reactionTime": 0.55,
+      "attackRange": 5.5,
+      "windupTime": 0.65
+    }
+  }
+}

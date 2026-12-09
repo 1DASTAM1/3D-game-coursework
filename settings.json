@@ -1,0 +1,9 @@
+{
+    "fullscreen": true,
+    "resolution": {
+        "height": 1440,
+        "width": 2560
+    },
+    "sensitivityPercent": 100,
+    "volumePercent": 50
+}
