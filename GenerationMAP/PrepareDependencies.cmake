@@ -1,0 +1,113 @@
+cmake_minimum_required(VERSION 3.24)
+if(NOT DEFINED SOURCE OR NOT DEFINED DOWNLOADS)
+    message(FATAL_ERROR "SOURCE and DOWNLOADS are required")
+endif()
+file(MAKE_DIRECTORY "${DOWNLOADS}" "${SOURCE}/assets/fonts")
+
+function(download_checked url destination sha)
+    if(EXISTS "${destination}")
+        file(SHA256 "${destination}" actual)
+        if(actual STREQUAL sha)
+            return()
+        endif()
+    endif()
+    get_filename_component(parent "${destination}" DIRECTORY)
+    file(MAKE_DIRECTORY "${parent}")
+    message(STATUS "Downloading ${url}")
+    file(DOWNLOAD "${url}" "${destination}.part" STATUS status
+        TLS_VERIFY ON TIMEOUT 600 INACTIVITY_TIMEOUT 60)
+    list(GET status 0 code)
+    if(NOT code EQUAL 0)
+        file(REMOVE "${destination}.part")
+        message(FATAL_ERROR "Download failed: ${status}")
+    endif()
+    file(SHA256 "${destination}.part" actual)
+    if(NOT actual STREQUAL sha)
+        file(REMOVE "${destination}.part")
+        message(FATAL_ERROR "SHA256 mismatch for ${url}")
+    endif()
+    file(RENAME "${destination}.part" "${destination}")
+endfunction()
+
+set(font "${SOURCE}/assets/fonts/arial.ttf")
+if(EXISTS "$ENV{WINDIR}/Fonts/arial.ttf")
+    file(COPY_FILE "$ENV{WINDIR}/Fonts/arial.ttf" "${font}" ONLY_IF_DIFFERENT)
+elseif(NOT EXISTS "${font}")
+    message(FATAL_ERROR "Arial was not found. Supply assets/fonts/arial.ttf from a licensed local source.")
+endif()
+
+set(generation "${SOURCE}/GenerationMAP")
+set(revision "984c79667a5c757a491552bef8ab4bc8ef4b4242")
+set(upstream "https://raw.githubusercontent.com/Mawiszus/TOAD-GAN/${revision}")
+download_checked("${upstream}/models/generator.py" "${generation}/upstream/models/generator.py"
+    "e671c9832c75241b98fe8deb5e7e8af09629ef4642fc795d20906f3f40ae3ecf")
+download_checked("${upstream}/models/conv_block.py" "${generation}/upstream/models/conv_block.py"
+    "0b344363f93bfb75b5a9032f3a62f9894e0c4227046e19ea00b2c948380410a5")
+download_checked("${upstream}/LICENSE" "${generation}/upstream/LICENSE"
+    "444426b26dc99581660b472554f96812dad908cbc5d1f24c3ff99fd9a1b49e1e")
+file(WRITE "${generation}/upstream/REVISION" "${revision}")
+if(NOT EXISTS "${generation}/upstream/models/__init__.py")
+    file(WRITE "${generation}/upstream/models/__init__.py" "")
+endif()
+foreach(level RANGE 1 3)
+    if(NOT EXISTS "${generation}/checkpoints/level${level}.pt")
+        message(FATAL_ERROR "Missing checkpoints/level${level}.pt: trained weights must be included with the repository.")
+    endif()
+endforeach()
+
+set(runtime "${generation}/runtime/python")
+set(python "${runtime}/python.exe")
+if(NOT EXISTS "${python}" OR NOT EXISTS "${runtime}/python314.zip")
+    download_checked("https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip"
+        "${DOWNLOADS}/python-3.14.7-embed-amd64.zip"
+        "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15")
+    file(MAKE_DIRECTORY "${runtime}")
+    file(ARCHIVE_EXTRACT INPUT "${DOWNLOADS}/python-3.14.7-embed-amd64.zip" DESTINATION "${runtime}")
+endif()
+file(WRITE "${runtime}/python314._pth" "python314.zip\n.\nLib/site-packages\n../../\nimport site\n")
+
+file(GLOB crt_locations "$ENV{ProgramFiles}/Microsoft Visual Studio/*/*/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT")
+list(SORT crt_locations ORDER DESCENDING)
+foreach(name msvcp140.dll msvcp140_1.dll msvcp140_2.dll msvcp140_atomic_wait.dll
+        msvcp140_codecvt_ids.dll concrt140.dll vcruntime140.dll vcruntime140_1.dll vcruntime140_threads.dll)
+    foreach(directory IN LISTS crt_locations)
+        if(EXISTS "${directory}/${name}")
+            file(COPY_FILE "${directory}/${name}" "${runtime}/${name}" ONLY_IF_DIFFERENT)
+            break()
+        endif()
+    endforeach()
+    if(NOT EXISTS "${runtime}/${name}" AND EXISTS "$ENV{WINDIR}/System32/${name}")
+        file(COPY_FILE "$ENV{WINDIR}/System32/${name}" "${runtime}/${name}" ONLY_IF_DIFFERENT)
+    endif()
+endforeach()
+
+file(SHA256 "${generation}/requirements.txt" requirements_hash)
+set(stamp "${runtime}/ready.txt")
+set(ready "")
+if(EXISTS "${stamp}")
+    file(READ "${stamp}" ready)
+endif()
+if(NOT ready STREQUAL requirements_hash OR NOT EXISTS "${runtime}/Lib/site-packages/torch/__init__.py")
+    download_checked("https://files.pythonhosted.org/packages/44/3c/d717024885424591d5376220b5e836c2d5293ce2011523c9de23ff7bf068/pip-25.3-py3-none-any.whl"
+        "${DOWNLOADS}/pip-25.3-py3-none-any.whl"
+        "9655943313a94722b7774661c21049070f6bbb0a1516bf02f7c8d5d9201514cd")
+    file(MAKE_DIRECTORY "${runtime}/Lib/site-packages")
+    file(ARCHIVE_EXTRACT INPUT "${DOWNLOADS}/pip-25.3-py3-none-any.whl" DESTINATION "${runtime}/Lib/site-packages")
+    message(STATUS "Preparing portable CPU PyTorch (first build downloads the packages)")
+    execute_process(COMMAND "${python}" -I -m pip --isolated install --disable-pip-version-check
+        --no-warn-script-location --only-binary=:all: --cache-dir "${DOWNLOADS}/pip-cache"
+        --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+        -r "${generation}/requirements.txt"
+        RESULT_VARIABLE result TIMEOUT 1800)
+    if(NOT result EQUAL 0)
+        message(FATAL_ERROR "Portable PyTorch installation failed: ${result}")
+    endif()
+    execute_process(COMMAND "${python}" -I -c
+        "import sys,torch; from pathlib import Path; assert sys.flags.isolated; assert str(Path(torch.__file__).resolve()).startswith(str(Path(sys.executable).parent.resolve())); assert torch.__version__ == '2.15.0+cpu'"
+        RESULT_VARIABLE result TIMEOUT 90)
+    if(NOT result EQUAL 0)
+        message(FATAL_ERROR "Portable runtime could not load PyTorch. Check its native DLL dependencies.")
+    endif()
+    file(WRITE "${stamp}" "${requirements_hash}")
+endif()
+message(STATUS "The wild West dependencies ready: TOAD-GAN, portable Python/PyTorch, Arial")
