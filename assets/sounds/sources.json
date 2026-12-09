@@ -1,0 +1,40 @@
+{
+  "license": "CC0 1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attributionRequired": false,
+  "note": "Optional provenance record for maintenance, not a required credits notice. All six assets are edited recordings, not generated effects.",
+  "sounds": {
+    "revolver.wav": {
+      "page": "https://opengameart.org/node/21826",
+      "download": "https://opengameart.org/sites/default/files/Prepared%20SFX%20Library.7z",
+      "recording": "Smith & Wesson 642/V_27P.wav",
+      "edit": "First shot, mono, trimmed silence, short fade"
+    },
+    "shotgun.wav": {
+      "page": "https://opengameart.org/node/21826",
+      "recording": "Mossberg/N_30P.wav",
+      "edit": "First shot, mono, trimmed silence, short fade"
+    },
+    "sniper.wav": {
+      "page": "https://opengameart.org/node/21826",
+      "recording": "Tikka/W_29P.wav",
+      "edit": "First shot, mono, trimmed silence, short fade"
+    },
+    "knife.wav": {
+      "page": "https://opengameart.org/content/machete-vs-spatula",
+      "download": "https://opengameart.org/sites/default/files/machete_vs_spatula_2.wav",
+      "edit": "Metal blade impact, mono, trimmed silence"
+    },
+    "explosion.wav": {
+      "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+      "download": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+      "recording": "cannon_01.ogg",
+      "edit": "Recorded firework explosion, converted to WAV, mono, trimmed silence"
+    },
+    "fuse.wav": {
+      "page": "https://opengameart.org/content/fire-crackling",
+      "download": "https://opengameart.org/sites/default/files/fire-1.wav",
+      "edit": "Fire crackling used for a burning fuse, crossfaded loop"
+    }
+  }
+}
