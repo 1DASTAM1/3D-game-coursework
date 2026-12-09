@@ -1,15 +1,27 @@
-# 3D-game-coursework
+# The wild West
 
-## Ретро-шутер в стиле дикого запада
+Шутер от первого лица для **Windows 11**, выполненный в стилистике Дикого Запада. Игра реализована на C++17 с использованием **Ray Casting** и вдохновлена визуальным стилем **Doom (1993)** и **Wolfenstein 3D**. В игре есть несколько типов противников, оружие, двери и генерация уровней на основе TOAD-GAN с проверкой проходимости.
 
-## Сторонние библиотеки
+Готовая версия включает переносимые **Python и PyTorch** в `GenerationMAP/runtime`: отдельно устанавливать или скачивать их для запуска игры не требуется. Эта папка должна поставляться вместе с игрой.
 
-В проекте используется библиотека nlohmann/json (файл `json.hpp`)
-для работы с форматом JSON.
+## Сборка через CMake
 
-- Автор: Niels Lohmann
-- Лицензия: MIT
-- Репозиторий: https://github.com/nlohmann/json
+Используется **MinGW-w64 GCC/G++ 16.2.0 из MSYS2 UCRT64**, стандарт C++17. Нужны Windows 11 x64, CMake 3.24 или новее, Ninja и Git. Добавьте каталоги этих инструментов, включая `gcc`, `g++` и `windres`, в `PATH`. Текущая конфигурация рассчитана на MinGW, сборка MSVC не поддерживается.
 
-Файл `json.hpp` является сторонней библиотекой и не относится
-к авторскому коду данного проекта.
+Выполните из папки проекта, содержащей `CMakeLists.txt`:
+
+```powershell
+cmake -S . -B build-mingw -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build-mingw --target The_wild_West --parallel 4
+.\The_wild_West.exe
+```
+
+Исполняемый файл появится рядом с `CMakeLists.txt`, иконка встраивается автоматически. При первой сборке CMake скачивает SFML, nlohmann/json и недостающие компоненты генератора. Если готовая папка `GenerationMAP/runtime` уже включена в проект, Python и PyTorch повторно не скачиваются; при её отсутствии CMake подготовит их автоматически. Для первой сборки требуется интернет. Шрифт Arial копируется из установленной Windows. Для PyTorch могут потребоваться системные библиотеки Microsoft Visual C++ Redistributable x64.
+
+## Библиотеки, авторы и лицензии
+
+| Компонент | Назначение | Авторы / правообладатели | Лицензия |
+| --- | --- | --- | --- |
+| [SFML 3.0.2](https://github.com/SFML/SFML/tree/3.0.2) | Окно, ввод, звук, графика | Laurent Gomila и участники SFML | zlib/libpng |
+| [nlohmann/json 3.11.3](https://github.com/nlohmann/json/tree/v3.11.3) | Чтение JSON | Niels Lohmann и участники | MIT |
+| [TOAD-GAN](https://github.com/Mawiszus/TOAD-GAN) | Нейросетевая генерация карт | Maren Awiszus, Frederik Schubert, Bodo Rosenhahn | MIT; текст в `GenerationMAP/upstream/LICENSE` |
