@@ -25,3 +25,11 @@ cmake --build build-mingw --target The_wild_West --parallel 4
 | [SFML 3.0.2](https://github.com/SFML/SFML/tree/3.0.2) | Окно, ввод, звук, графика | Laurent Gomila и участники SFML | zlib/libpng |
 | [nlohmann/json 3.11.3](https://github.com/nlohmann/json/tree/v3.11.3) | Чтение JSON | Niels Lohmann и участники | MIT |
 | [TOAD-GAN](https://github.com/Mawiszus/TOAD-GAN) | Нейросетевая генерация карт | Maren Awiszus, Frederik Schubert, Bodo Rosenhahn | MIT; текст в `GenerationMAP/upstream/LICENSE` |
+
+## Скачать игру
+
+1. Откройте [страницу релизов]([https://github.com/ИМЯ_ПОЛЬЗОВАТЕЛЯ/РЕПОЗИТОРИЙ/releases](https://github.com/1DASTAM1/3D-game-coursework/releases/tag/v1.0)).
+2. Скачайте `game.zip`.
+3. Распакуйте архив целиком и запустите `The_wild_West.exe`.
+
+Сборка для Windows x64. Python и PyTorch уже включены, отдельно устанавливать их не нужно.
