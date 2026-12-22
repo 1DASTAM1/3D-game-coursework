@@ -28,7 +28,7 @@ cmake --build build-mingw --target The_wild_West --parallel 4
 
 ## Скачать игру
 
-1. Откройте [страницу релизов]([https://github.com/ИМЯ_ПОЛЬЗОВАТЕЛЯ/РЕПОЗИТОРИЙ/releases](https://github.com/1DASTAM1/3D-game-coursework/releases/tag/v1.0)).
+1. Откройте [страницу релизов]((https://github.com/1DASTAM1/3D-game-coursework/releases/tag/v1.0)).
 2. Скачайте `game.zip`.
 3. Распакуйте архив целиком и запустите `The_wild_West.exe`.
 
