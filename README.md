@@ -28,8 +28,8 @@ cmake --build build-mingw --target The_wild_West --parallel 4
 
 ## Скачать игру
 
-1. Откройте [страницу релизов]((https://github.com/1DASTAM1/3D-game-coursework/releases/tag/v1.0)).
-2. Скачайте `game.zip`.
+1. Откройте [страницу релиза v1.0](https://github.com/1DASTAM1/3D-game-coursework/releases/tag/v1.0).
+2. В разделе **Assets** скачайте `game.zip`.
 3. Распакуйте архив целиком и запустите `The_wild_West.exe`.
 
 Сборка для Windows x64. Python и PyTorch уже включены, отдельно устанавливать их не нужно.
